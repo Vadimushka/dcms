@@ -74,7 +74,7 @@ class SimpleOpenID {
         'optional' => array(),
     );
 
-    function SimpleOpenID() {
+    function __construct() {
         if (!function_exists('curl_exec')) {
             die('Error: Class SimpleOpenID requires curl extension to work');
         }
