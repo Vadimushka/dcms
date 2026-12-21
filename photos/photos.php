@@ -11,7 +11,7 @@ if (!empty($_GET ['id'])) {
 }
 
 if (!$ank->group) {
-    $doc->access_denied(__('Ошибка пользователя'));
+    $doc->not_found(__('Ошибка пользователя'));
 }
 
 // папка фотоальбомов пользователей
@@ -33,10 +33,9 @@ if (!@is_dir($albums_path)) {
 $albums_dir = new files($albums_path);
 
 if (empty($_GET ['album']) || !$albums_dir->is_dir($_GET ['album'])) {
-    $doc->err(__('Запрошеный альбом не существует'));
     $doc->ret(__('К альбомам %s', $name), 'albums.php?id=' . $ank->id);
     header('Refresh: 1; url=albums.php?id=' . $ank->id);
-    exit();
+    $doc->not_found(__('Запрошеный альбом не существует'));
 }
 
 $album_name = (string) $_GET ['album'];

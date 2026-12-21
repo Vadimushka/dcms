@@ -15,9 +15,8 @@ $abs_path = realpath(FILES . '/' . $path);
 // если в строку $abs_path не входит FILES, то это попытка залезть на уровень выше дозволеного,
 // поэтому $abs_path будет корнем загруз-центра
 if (strpos($abs_path, FILES) !== 0 || !file_exists($abs_path)) {
-    header('Location: ../');
-    exit;
-} //$abs_path = FILES;
+    $doc->not_found(__('Запрошенная информация не найдена'));
+}
 $rel_path = str_replace(FILES, '', $abs_path); // получаем относительный путь
 
 

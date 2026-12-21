@@ -7,9 +7,7 @@ $doc = new document();
 $doc->title = __('Форум');
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
     header('Refresh: 1; url=./');
-    $doc->err(__('Ошибка выбора раздела'));
-
-    exit;
+    $doc->not_found(__('Ошибка выбора раздела'));
 }
 $id_top = (int)$_GET['id'];
 
@@ -19,8 +17,7 @@ WHERE `forum_topics`.`id` = ? AND `forum_topics`.`group_show` <= ? AND `forum_ca
 $q->execute(Array($id_top, $user->group, $user->group));
 if (!$topic = $q->fetch()) {
     header('Refresh: 1; url=./');
-    $doc->err(__('Раздел не доступен'));
-    exit;
+    $doc->not_found(__('Раздел не доступен'));
 }
 
 $doc->title .= ' - ' . $topic['name'];

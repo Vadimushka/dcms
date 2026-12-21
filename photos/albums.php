@@ -10,7 +10,7 @@ if (!empty($_GET ['id'])) {
 }
 
 if (!$ank->group) {
-    $doc->access_denied(__('Ошибка пользователя'));
+    $doc->not_found(__('Ошибка пользователя'));
 }
 
 if ($ank->id == $user->id) {
