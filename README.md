@@ -13,7 +13,7 @@
 
 ### Системные требования ###
 
-* Веб-сервер с поддержкой «красивых» URL: nginx (конфиг в docker/nginx)
+* Веб-сервер с поддержкой «красивых» URL: nginx (правила — deploy/nginx-production.conf)
   или Apache с mod_rewrite.
 * PHP >= 8.1
 * GD2
