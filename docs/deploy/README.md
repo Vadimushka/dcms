@@ -22,6 +22,13 @@ docker compose up -d --build
 Порты меняются через `.env`. Занимать 80, 443, 3306, 5432, 8080 нельзя —
 они используются другим окружением на машине.
 
+nginx стенда работает на тех же правилах, что боевой сервер:
+`deploy/nginx-production.conf` подключается внутрь server-блока, который
+повторяет блок панели ispmanager (`docker/nginx/panel.conf`), а каталог
+проекта смонтирован по боевому пути. Поэтому проверки на стенде проверяют и
+правила nginx — после правки `deploy/nginx-production.conf` достаточно
+`docker compose restart nginx` и `bash tests/smoke/run.sh`.
+
 ## Данные
 
 `sys/ini/settings.ini` в репозиторий не входит. Для стенда он берётся
