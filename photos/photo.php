@@ -42,7 +42,7 @@ $album = new files($albums_path . '/' . $album_name);
 $doc->title = $album->runame;
 
 if (empty($_GET ['photo']) || !$album->is_file($_GET ['photo'])) {
-    $doc->ret(__('К альбому %s', $name), 'photos.php?id=' . $ank->id . '&amp;album=' . urlencode($album->name));
+    $doc->ret(__('К альбому %s', $album->runame), 'photos.php?id=' . $ank->id . '&amp;album=' . urlencode($album->name));
     $doc->ret(__('К альбомам'), 'albums.php?id=' . $ank->id);
     header('Refresh: 1; url=photos.php?id=' . $ank->id . '&album=' . urlencode($album->name));
     $doc->not_found(__('Запрошенная фотография не найдена'));
