@@ -51,7 +51,7 @@ if ($ank->id == $user->id && !empty($_GET ['act']) && $_GET ['act'] == 'create')
         if (!$name) $doc->err(__('Название состоит из запрещенных символов'));
         elseif (!$album = $albums_dir->mkdir($name)) $doc->err(__('Не удалось создать альбом'));
         else {
-            $doc->ret(__('К альбому %s', $name), 'photos.php?id=' . $ank->id . '&mp;album=' . urlencode($album->name));
+            $doc->ret(__('К альбому %s', $name), 'photos.php?id=' . $ank->id . '&amp;album=' . urlencode($album->name));
             $doc->ret(__('К альбомам'), '?id=' . $ank->id);
             header('Refresh: 1; url=photos.php?id=' . $ank->id . '&album=' . urlencode($album->name));
             $doc->msg(__('Альбом "%s" успешно создан', $name));
