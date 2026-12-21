@@ -5,8 +5,7 @@ $doc->title = 'Просмотр сообщения';
 
 if (!isset($_GET['id_message']) || !is_numeric($_GET['id_message'])) {
     header('Refresh: 1; url=./');
-    $doc->err(__('Ошибка выбора сообщения'));
-    exit;
+    $doc->not_found(__('Ошибка выбора сообщения'));
 }
 $id_message = (int) $_GET['id_message'];
 
@@ -14,8 +13,7 @@ $q = $db->prepare("SELECT * FROM `forum_messages` WHERE `id` = ? AND `group_show
 $q->execute(Array($id_message, $user->group));
 if (!$message = $q->fetch()) {
     header('Refresh: 1; url=./');
-    $doc->err(__('Сообщение не доступно'));
-    exit;
+    $doc->not_found(__('Сообщение не доступно'));
 }
 
 
@@ -24,8 +22,7 @@ $q->execute(Array($message['id_theme']));
 
 if (!$theme = $q->fetch()) {
     $doc->toReturn();
-    $doc->err(__('Тема не найдена'));
-    exit;
+    $doc->not_found(__('Тема не найдена'));
 }
 
 

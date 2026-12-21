@@ -10,7 +10,7 @@ else
     $ank = $user;
 
 if (!$ank->group) {
-    $doc->access_denied(__('Нет данных'));
+    $doc->not_found(__('Нет данных'));
 }
 
 $can_write = true;
