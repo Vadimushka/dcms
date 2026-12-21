@@ -9,7 +9,7 @@ $id = (int) @$_GET['id'];
 $q = $db->prepare("SELECT * FROM `news` WHERE `id` = ? LIMIT 1");
 $q->execute(Array($id));
 
-if (!$news = $q->fetch()) $doc->access_denied(__('Новость не найдена или удалена'));
+if (!$news = $q->fetch()) $doc->not_found(__('Новость не найдена или удалена'));
 
 
 

@@ -6,8 +6,7 @@ $doc->title = __('Форум');
 
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
     header('Refresh: 1; url=./');
-    $doc->err(__('Ошибка выбора темы'));
-    exit;
+    $doc->not_found(__('Ошибка выбора темы'));
 }
 $id_theme = (int)$_GET['id'];
 $q = $db->prepare("SELECT `th`.* ,
@@ -20,8 +19,7 @@ WHERE `th`.`id` = :id_theme AND `th`.`group_show` <= :gr AND `tp`.`group_show` <
 $q->execute(Array(':id_theme' => $id_theme, ':gr' => current_user::getInstance()->group));
 if (!$theme = $q->fetch()) {
     header('Refresh: 1; url=./');
-    $doc->err(__('Тема не доступна'));
-    exit;
+    $doc->not_found(__('Тема не доступна'));
 }
 
 if ($user->group) {

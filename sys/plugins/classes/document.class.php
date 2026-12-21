@@ -123,6 +123,17 @@ class document extends design
     }
 
     /**
+     * Страница ошибки с кодом 404: запрошенный объект не существует или скрыт от пользователя.
+     * С кодом 200 поисковики считают такой адрес живым и держат в индексе.
+     * @param string $err Текст ошибки
+     */
+    function not_found($err)
+    {
+        http_response_code(404);
+        $this->access_denied($err);
+    }
+
+    /**
      * Формирование HTML документа и отправка данных браузеру
      * @global dcms $dcms
      */

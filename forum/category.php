@@ -6,8 +6,7 @@ $doc->title = __('Форум');
 $doc->ret(__('К категориям'), './');
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
     header('Refresh: 1; url=./');
-    $doc->err(__('Ошибка выбора категории'));
-    exit;
+    $doc->not_found(__('Ошибка выбора категории'));
 }
 $id_cat = (int)$_GET['id'];
 
@@ -15,8 +14,7 @@ $q = $db->prepare("SELECT * FROM `forum_categories` WHERE `id` = ? AND `group_sh
 $q->execute(Array($id_cat, $user->group));
 if (!$category = $q->fetch()) {
     header('Refresh: 1; url=./');
-    $doc->err(__('Категория не доступна'));
-    exit;
+    $doc->not_found(__('Категория не доступна'));
 }
 
 

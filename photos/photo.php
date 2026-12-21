@@ -10,7 +10,7 @@ if (!empty($_GET ['id'])) {
 }
 
 if (!$ank->group) {
-    $doc->access_denied(__('Ошибка пользователя'));
+    $doc->not_found(__('Ошибка пользователя'));
 }
 
 // папка фотоальбомов пользователей
@@ -32,10 +32,9 @@ if (!@is_dir($albums_path)) {
 $albums_dir = new files($albums_path);
 
 if (empty($_GET ['album']) || !$albums_dir->is_dir($_GET ['album'])) {
-    $doc->err(__('Запрошеный альбом не существует'));
     $doc->ret(__('К альбомам'), 'albums.php?id=' . $ank->id);
     header('Refresh: 1; url=albums.php?id=' . $ank->id);
-    exit();
+    $doc->not_found(__('Запрошеный альбом не существует'));
 }
 
 $album_name = (string) $_GET ['album'];
@@ -43,11 +42,10 @@ $album = new files($albums_path . '/' . $album_name);
 $doc->title = $album->runame;
 
 if (empty($_GET ['photo']) || !$album->is_file($_GET ['photo'])) {
-    $doc->err(__('Запрошенная фотография не найдена'));
     $doc->ret(__('К альбому %s', $name), 'photos.php?id=' . $ank->id . '&amp;album=' . urlencode($album->name));
     $doc->ret(__('К альбомам'), 'albums.php?id=' . $ank->id);
     header('Refresh: 1; url=photos.php?id=' . $ank->id . '&alnum=' . urlencode($album->name));
-    exit();
+    $doc->not_found(__('Запрошенная фотография не найдена'));
 }
 
 $photo_name = $_GET ['photo'];
