@@ -23,6 +23,8 @@ class document extends design
         global $user, $dcms;
         $this->title = $dcms->title;
         if ($group > $user->group) {
+            // с кодом 200 закрытая страница выглядит для поисковиков обычной
+            http_response_code(403);
             $this->access_denied(__('Доступ к данной странице запрещен'));
         }
         ob_start();
