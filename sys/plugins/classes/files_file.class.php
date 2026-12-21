@@ -436,8 +436,14 @@ class files_file
      */
     protected function _setPathes($path_dir_abs)
     {
-        // полный путь к папке
-        $this->path_dir_abs = filesystem::unixpath($path_dir_abs);
+        // полный путь к папке. Из __set('path_dir_abs') сюда приходят с уже записанным
+        // значением, а повторное присваивание внутри __set идёт мимо него и создаёт
+        // динамическое свойство: оно устарело в PHP 8.2, и запись пути мимо __set
+        // (moveTo) перестала бы обновлять пути
+        $path_dir_abs = filesystem::unixpath($path_dir_abs);
+        if ($this->path_dir_abs !== $path_dir_abs) {
+            $this->path_dir_abs = $path_dir_abs;
+        }
         // полный путь к файлу
         $this->path_file_abs = $this->path_dir_abs . '/' . $this->name;
         // относительный путь к папке
