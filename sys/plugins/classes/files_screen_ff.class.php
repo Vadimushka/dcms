@@ -65,11 +65,14 @@ class files_screen_ff {
 
         for ($i = 1; $i <= $k_kadr; $i++) {
             $time = ($duration / ($k_kadr + 1)) * $i;
-            $tmp = tempnam(sys_get_temp_dir(), 'ffscreen_') . '.png';
+            // tempnam создаёт пустой файл: он держит имя занятым, пока ffmpeg пишет кадр рядом в .png
+            $tmp_reserved = tempnam(sys_get_temp_dir(), 'ffscreen_');
+            $tmp = $tmp_reserved . '.png';
             $tmp_escaped = escapeshellarg($tmp);
 
             $cmd = self::_limited("ffmpeg -nostdin -ss $time -i $path -frames:v 1 -y $tmp_escaped") . ' 2>/dev/null';
             exec($cmd, $output, $code);
+            unlink($tmp_reserved);
 
             // 124 — истёк предел, 137 — добит по KILL: файл тяжёлый или битый,
             // остальные кадры упрутся в то же самое
