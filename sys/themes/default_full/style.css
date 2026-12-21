@@ -212,26 +212,53 @@ html, body, #main {
     opacity: 1;
 }
 
+/* Переключатель скриншотов и соседних файлов: оформлен как .pages */
 .select_bar {
-    margin: 5px;
-    padding: 5px;
+    margin: 10px 5px;
     white-space: nowrap;
     text-align: center;
 }
 
-.select_bar span, .select_bar a {
-    margin: 0 3px;
-    font-weight: bold;
+.select_bar .select_item {
+    display: inline-block;
+    vertical-align: top;
+    box-sizing: border-box;
     max-width: 32%;
+    min-width: 32px;
+    height: 32px;
+    line-height: 32px;
+    padding: 0 10px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    display: inline-block;
+    background-color: #fff;
+    border-right: 1px solid #E6E6E6;
+    color: #4E4E4E;
+    text-align: center;
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.11);
 }
 
-.select_bar a:hover {
-    box-shadow: 1px 1px 4px -2px #000;
+.select_bar a.select_item:hover {
     text-decoration: none;
+    background-color: #FFF8EF;
+}
+
+.select_bar .select_item:first-child {
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+}
+
+.select_bar .select_item:last-child {
+    border-right: none;
+    border-top-right-radius: 2px;
+    border-bottom-right-radius: 2px;
+}
+
+.select_bar .select_item.active {
+    box-shadow: 1px 1px 1px rgba(255, 255, 255, 0.52), inset 1px 1px 1px rgba(0, 0, 0, 0.17);
+    background-color: #ffbb5b;
+    font-weight: bold;
+    border-right-color: rgba(0, 0, 0, 0.12);
 }
 
 /*region form*/
