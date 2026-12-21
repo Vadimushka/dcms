@@ -12,8 +12,11 @@ function execute_cron_file($path)
     require $path;
 }
 
-if (!cache_events::get('cron')) {
-    cache_events::set('cron', TIME, 10);
+// Время последнего запуска хранится час: по нему start.php решает, не пора ли
+// выполнить задания в запросе посетителя (cron не вызывался больше 3 минут).
+// Чаще раза в 10 секунд задания не запускаются.
+if ((int) cache_events::get('cron') < TIME - 10) {
+    cache_events::set('cron', TIME, 3600);
     
     misc::log('CRON start', 'cron');
 
