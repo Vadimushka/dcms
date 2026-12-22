@@ -15,6 +15,7 @@ parameters:
         - news
         - photos
         - index.php
+        - public
     excludePaths:
         - sys/plugins/id3/*
         - sys/plugins/classes/pclzip.class.php
