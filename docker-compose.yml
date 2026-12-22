@@ -10,7 +10,7 @@ services:
         volumes:
             - '.:/var/www/www-root/data/www/dcms.vadimushka-d.ru/current:ro'
             - './docker/nginx/panel.conf:/etc/nginx/conf.d/default.conf:ro'
-            - './deploy/nginx-production.conf:/etc/nginx/vhosts-resources/dcms/dcms.conf:ro'
+            - './deploy/nginx-public.conf:/etc/nginx/vhosts-resources/dcms/dcms.conf:ro'
         networks:
             - dcms
         depends_on:
