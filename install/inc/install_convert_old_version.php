@@ -327,33 +327,33 @@ class install_convert_old_version {
     function form() {
         $dis_users = empty($this->users) ? " disabled='disabled'" : '';
 
-        echo '<img src="/install/' . (empty($this->users) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->users) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit' name='users' value='" . __('Пользователи') . "' /><br />";
 
-        echo '<img src="/install/' . (empty($this->rating) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->rating) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit'$dis_users name='rating' value='" . __('Рейтинги') . "' /><br />";
 
-        echo '<img src="/install/' . (empty($this->forum) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->forum) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit'$dis_users name='forum' value='" . __('Форум') . "' /><br />";
 
         $dis_forum = empty($this->forum) ? " disabled='disabled'" : '';
-        echo '<img src="/install/' . (empty($this->forum_files) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->forum_files) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit'$dis_forum name='forum_files' value='" . __('Файлы форума') . "' /><br />";
 
-        echo '<img src="/install/' . (empty($this->obmen) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->obmen) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit'$dis_users name='obmen' value='" . __('Файлобменник') . "' /><br />";
 
-        echo '<img src="/install/' . (empty($this->konts) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->konts) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit'$dis_users name='konts' value='" . __('Друзья') . "' /><br />";
-        echo '<img src="/install/' . (empty($this->mail) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->mail) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit'$dis_users name='mail' value='" . __('Почта') . "' /><br />";
-        echo '<img src="/install/' . (empty($this->ban) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->ban) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit'$dis_users name='ban' value='Бан' /><br />";
 
-        echo '<img src="/install/' . (empty($this->adt) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->adt) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit' name='adt' value='" . __('Реклама и баннеры') . "' /><br />";
 
-        echo '<img src="/install/' . (empty($this->news) ? 'wait' : 'ok') . '.png" alt="" />';
+        echo '<img src="/sys/themes/.install/' . (empty($this->news) ? 'wait' : 'ok') . '.png" alt="" />';
         echo "<input type='submit'$dis_users name='news' value='" . __('Новости') . "' />";
 
         return !empty($this->users);

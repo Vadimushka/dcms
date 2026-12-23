@@ -58,6 +58,11 @@ define('TEMP', H . '/sys/tmp');
  */
 define('TMP', H . '/sys/tmp');
 /**
+ * @const PUBLIC_DIR каталог, который веб-сервер отдаёт посетителям: файл
+ * PUBLIC_DIR/sys/images/a.png открывается по адресу /sys/images/a.png
+ */
+define('PUBLIC_DIR', H . '/public');
+/**
  * @const FILES Путь к папке загруз-центра
  */
 define('FILES', realpath(H . '/sys/files'));

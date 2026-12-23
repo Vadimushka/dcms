@@ -231,19 +231,22 @@ abstract class filesystem {
 
         $yesterday = TIME - 86400;
 
-        $od = opendir(H . '/sys/tmp');
-        while ($rd = readdir($od)) {
-            if ($rd[0] === '.') {
-                // файлы, начинающиеся с точки пропускаем
-                continue;
+        // служебные файлы движка и превью, которые отдаются посетителям
+        foreach (array(TMP, PUBLIC_DIR . '/sys/tmp') as $dir) {
+            $od = opendir($dir);
+            while ($rd = readdir($od)) {
+                if ($rd[0] === '.') {
+                    // файлы, начинающиеся с точки пропускаем
+                    continue;
+                }
+                if (filemtime($dir . '/' . $rd) > $yesterday) {
+                    // файл еще не старый
+                    continue;
+                }
+                @unlink($dir . '/' . $rd);
             }
-            if (filemtime(H . '/sys/tmp/' . $rd) > $yesterday) {
-                // файл еще не старый
-                continue;
-            }
-            @unlink(H . '/sys/tmp/' . $rd);
+            closedir($od);
         }
-        closedir($od);
     }
 
     /**
