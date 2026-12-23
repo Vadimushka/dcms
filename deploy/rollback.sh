@@ -17,6 +17,13 @@ PREV="$(cat "$PREV_FILE")"
 [ -d "$PREV" ] || { echo "предыдущий релиз уже удалён: $PREV" >&2; exit 1; }
 [ -f "$PREV/index.php" ] || { echo "в предыдущем релизе нет index.php: $PREV" >&2; exit 1; }
 
+# В релизах до 8.1.3.0 каталога public/ нет. Скрипт не знает, куда направлен
+# корень сайта, поэтому не отказывает, а предупреждает.
+if [ ! -d "$PREV/public" ]; then
+    echo "ВНИМАНИЕ: в релизе $(basename "$PREV") нет public/. Если корень сайта в панели —" >&2
+    echo "current/public, верните current, а в dcms.conf — правила nginx-production.conf" >&2
+fi
+
 # Текущий релиз становится «предыдущим»: откат можно отменить тем же скриптом
 if [ -L "$APP/current" ]; then
     readlink -f "$APP/current" > "$PREV_FILE.new"
@@ -32,12 +39,15 @@ say "current -> $(readlink -f "$APP/current")"
 # перестали ссылаться: путь current/index.php не изменился
 SITE="$(basename "$APP")"
 TOKEN="$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
-RESET="$APP/current/__opcache-$TOKEN.php"
-trap 'rm -f "$RESET"' EXIT
+# Корень сайта — current или current/public: кладём файл в каждый, что есть в релизе
+RESET=("$APP/current/__opcache-$TOKEN.php")
+[ -d "$APP/current/public" ] && RESET+=("$APP/current/public/__opcache-$TOKEN.php")
+trap 'rm -f "${RESET[@]}"' EXIT
 
-printf '%s' '<?php if (function_exists("opcache_reset")) { opcache_reset(); } clearstatcache(true); echo "ok";' > "$RESET"
+printf '%s' '<?php if (function_exists("opcache_reset")) { opcache_reset(); } clearstatcache(true); echo "ok";' \
+    | tee "${RESET[@]}" > /dev/null
 RESET_OUT="$(curl -sS --max-time 20 "https://$SITE/__opcache-$TOKEN.php" 2>&1 || true)"
-rm -f "$RESET"
+rm -f "${RESET[@]}"
 trap - EXIT
 
 [ "$RESET_OUT" = "ok" ] || { echo "не удалось сбросить OPcache (ответ: $RESET_OUT)" >&2; exit 1; }
