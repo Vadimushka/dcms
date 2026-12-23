@@ -3,7 +3,7 @@
 <head>
 <title><?php echo __($ini[$step]['title']);?></title>
 <link rel="shortcut icon" href="/favicon.ico" />
-<link rel="stylesheet" href="/install/style.css" type="text/css" />
+<link rel="stylesheet" href="/sys/themes/.install/style.css" type="text/css" />
 <meta http-equiv="content-Type" content="application/xhtml+xml; charset=utf-8" />
 </head>
 <body>

@@ -8,8 +8,8 @@ nbproject/
 /sys/tmp/
 /sys/ini/iv.dat
 /sys/ini/settings.ini
-/sys/themes/.common/icons.css
-/sys/themes/.common/icons.png
+**/sys/themes/.common/icons.css
+**/sys/themes/.common/icons.png
 .!config.dir.ini
 /sys/languages/for_translate.lng
 /*ehthumbs.db

@@ -312,7 +312,7 @@ class files_file
         if (!empty($this->_screens[$num])) {
             $screen_path_rel = '/sys/tmp/public.' . md5($this->path_file_rel) . '.time_add' . $this->time_add . '.num' . $num . '.width' . $img_max_width . '.jpg';
 
-            if (file_exists(H . $screen_path_rel))
+            if (file_exists(PUBLIC_DIR . $screen_path_rel))
                 return $screen_path_rel;
             if (!$img = @imagecreatefromjpeg($this->path_dir_abs . '/' . $this->_screens[$num]))
                 return false;
@@ -321,7 +321,7 @@ class files_file
             if ($img_max_width > 48)
                 imaging::add_copyright($img_screen);
 
-            if (imagejpeg($img_screen, H . $screen_path_rel, 85))
+            if (imagejpeg($img_screen, PUBLIC_DIR . $screen_path_rel, 85))
                 return $screen_path_rel;
         }
         return false;
@@ -356,7 +356,7 @@ class files_file
 
         if (@unlink($this->path_dir_abs . '/' . $this->_screens[$num]) || !file_exists($this->path_dir_abs . '/' . $this->_screens[$num])) {
             // удаление уменьшенных копий скриншотов
-            $screen_path_tmp = (array)glob(H . '/sys/tmp/public.' . md5($this->path_file_rel) . '.num' . $num . '.width*.jpg');
+            $screen_path_tmp = (array)glob(PUBLIC_DIR . '/sys/tmp/public.' . md5($this->path_file_rel) . '.num' . $num . '.width*.jpg');
             foreach ($screen_path_tmp as $path_to_delete) {
                 @unlink($path_to_delete);
             }

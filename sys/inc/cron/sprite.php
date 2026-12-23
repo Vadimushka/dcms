@@ -1,7 +1,7 @@
 <?php
 if (!cache_events::get('check_sprite')) {
     cache_events::set('check_sprite', true, mt_rand(60, 180));
-    $icons_paths = (array) @glob(H.'/sys/images/icons/*.png');
+    $icons_paths = (array) @glob(PUBLIC_DIR.'/sys/images/icons/*.png');
     $sprite_icons_list_cache = cache::get('sprite_icons');
     $need_update_sprite = false;
 
@@ -30,8 +30,8 @@ if (!cache_events::get('check_sprite')) {
         $sprite = new sprite();
         $sprite->addImages($icons_paths);
         $sprite->bindIndexes();
-        $sprite->saveSpriteImage(H.'/sys/themes/.common/icons.png');
-        $sprite->saveSpriteCss(H.'/sys/themes/.common/icons.css', '/sys/themes/.common/icons.png', SPRITE_CLASS_PREFIX);
+        $sprite->saveSpriteImage(PUBLIC_DIR.'/sys/themes/.common/icons.png');
+        $sprite->saveSpriteCss(PUBLIC_DIR.'/sys/themes/.common/icons.css', '/sys/themes/.common/icons.png', SPRITE_CLASS_PREFIX);
         misc::log('Новый спрайт собран', 'cron');
     }
 }

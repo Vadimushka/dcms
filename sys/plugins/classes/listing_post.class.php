@@ -83,7 +83,7 @@ class listing_post extends ui
     public function icon($icon)
     {
 
-        if (!is_file(H . $icon)) {
+        if (!is_file(PUBLIC_DIR . $icon)) {
             $this->icon_class = implode(' ', sprite::getClassName($icon, SPRITE_CLASS_PREFIX));
         } else {
             $this->icon_class = '';

@@ -6,7 +6,7 @@ $doc->title = __('Смайлы');
 $smiles = smiles::get_ini();
 $smiles_a = array();
 // загружаем список смайлов
-$smiles_gl = (array) glob(H . '/sys/images/smiles/*.gif');
+$smiles_gl = (array) glob(PUBLIC_DIR . '/sys/images/smiles/*.gif');
 
 foreach ($smiles_gl as $path) {
     if (preg_match('#/([^/]+)\.gif$#', $path, $m))
