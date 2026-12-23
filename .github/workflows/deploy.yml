@@ -107,7 +107,8 @@ jobs:
                   # Целостность релиза: точка входа, страницы, документы движка
                   # и описания таблиц. Пропажу любого из них посетитель видит
                   # раньше, чем мы, — страница просто пустеет.
-                  for required in index.php public/index.php pages/login.php sys/docs/rules.txt \
+                  for required in index.php public/index.php public/sys/themes/.common/system.css \
+                      pages/login.php sys/docs/rules.txt \
                       sys/preinstall/table.users.structure.json; do
                       ssh "$REMOTE" "test -e '$TARGET/$required'" \
                           || { echo "::error::в залитом релизе нет $required"; exit 1; }
@@ -145,9 +146,9 @@ jobs:
                       echo "### Релиз готов, сайт пока работает по-старому"
                       echo
                       echo "Дальше в ispmanager, одним заходом:"
-                      echo "1. docroot сайта → \`${{ vars.DEPLOY_PATH }}/current\`"
+                      echo "1. docroot сайта → \`${{ vars.DEPLOY_PATH }}/current/public\`"
                       echo "2. версия PHP → 8.1+ (на сервере есть 8.5), режим — nginx + PHP-FPM"
-                      echo "3. правила доступа: \`deploy/nginx-production.conf\` → \`/etc/nginx/vhosts-resources/<домен>/dcms.conf\`, затем \`nginx -t && systemctl reload nginx\`"
+                      echo "3. правила доступа: \`deploy/nginx-public.conf\` → \`/etc/nginx/vhosts-resources/<домен>/dcms.conf\`, затем \`nginx -t && systemctl reload nginx\`"
                       echo "4. создать таблицу \`users_tokens\` в /dpanel/dev.update_tables.php"
                       echo
                       echo "Проверка: \`bash tests/smoke/run.sh ${{ vars.SITE_URL }}\`"

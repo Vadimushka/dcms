@@ -42,7 +42,7 @@ jobs:
 
                   # Поставка без установщика и точки входа бесполезна, а собрать
                   # такую легко: достаточно неверной строки в .gitattributes.
-                  for required in index.php public/index.php install/index.php sys/docs/rules.txt \
+                  for required in index.php public/index.php public/sys/themes/.common/system.css install/index.php sys/docs/rules.txt \
                       sys/preinstall/settings.ini INSTALL.md; do
                       tar -tzf "dist/$prefix.tar.gz" | grep -qx "$prefix/$required" \
                           || { echo "::error::в архиве нет $required"; exit 1; }
