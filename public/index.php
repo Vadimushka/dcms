@@ -59,12 +59,6 @@ function dcms_route($root, $uri)
     return null;
 }
 
-// Корень сайта смотрит не в public/ — страницы открываются напрямую, без роутера
-if (realpath($_SERVER['DOCUMENT_ROOT']) !== __DIR__) {
-    http_response_code(404);
-    exit;
-}
-
 // /forum -> /forum/
 if (preg_match('#^/(chat_mini|dpanel|files|forum|install|news|photos)(\?.*)?$#', $_SERVER['REQUEST_URI'], $m)) {
     header('Location: /' . $m[1] . '/' . ($m[2] ?? ''), true, 301);
@@ -73,7 +67,10 @@ if (preg_match('#^/(chat_mini|dpanel|files|forum|install|news|photos)(\?.*)?$#',
 
 // Корень движка берётся от DOCUMENT_ROOT, а не от __DIR__: на боевом сайт
 // открывается через ссылку current, и __DIR__ раскрыл бы её в каталог релиза.
-$_SERVER['DOCUMENT_ROOT'] = dirname($_SERVER['DOCUMENT_ROOT']);
+// Если корень сайта — сам каталог движка, менять ничего не нужно.
+if (realpath($_SERVER['DOCUMENT_ROOT']) === __DIR__) {
+    $_SERVER['DOCUMENT_ROOT'] = dirname($_SERVER['DOCUMENT_ROOT']);
+}
 $_SERVER['SCRIPT_NAME'] = dcms_route($_SERVER['DOCUMENT_ROOT'], $_SERVER['REQUEST_URI']);
 
 if ($_SERVER['SCRIPT_NAME'] === null) {
