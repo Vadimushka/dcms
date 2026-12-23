@@ -17,11 +17,15 @@ PREV="$(cat "$PREV_FILE")"
 [ -d "$PREV" ] || { echo "предыдущий релиз уже удалён: $PREV" >&2; exit 1; }
 [ -f "$PREV/index.php" ] || { echo "в предыдущем релизе нет index.php: $PREV" >&2; exit 1; }
 
-# В релизах до 8.1.3.0 каталога public/ нет. Скрипт не знает, куда направлен
-# корень сайта, поэтому не отказывает, а предупреждает.
+# Старым релизам нужны их собственные правила nginx: сначала в движке не было
+# public/, потом статика лежала вне него. Скрипт не знает, что стоит на сервере,
+# поэтому не отказывает, а предупреждает.
 if [ ! -d "$PREV/public" ]; then
-    echo "ВНИМАНИЕ: в релизе $(basename "$PREV") нет public/. Если корень сайта в панели —" >&2
-    echo "current/public, верните current, а в dcms.conf — правила nginx-production.conf" >&2
+    echo "ВНИМАНИЕ: в релизе $(basename "$PREV") нет public/. Верните в панели корень сайта" >&2
+    echo "current, а в dcms.conf — git show $(basename "$PREV"):deploy/nginx-production.conf" >&2
+elif [ ! -d "$PREV/public/sys" ]; then
+    echo "ВНИМАНИЕ: в релизе $(basename "$PREV") стили лежат вне public/. Если сайт остался без" >&2
+    echo "них, верните в dcms.conf git show $(basename "$PREV"):deploy/nginx-public.conf" >&2
 fi
 
 # Текущий релиз становится «предыдущим»: откат можно отменить тем же скриптом

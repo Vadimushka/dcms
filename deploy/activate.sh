@@ -72,19 +72,38 @@ cp -n "$REL/sys/ini"/* "$SHARED/sys/ini/" 2>/dev/null || true
 rm -rf "${REL:?}/sys/ini"
 ln -sfn "$SHARED/sys/ini" "$REL/sys/ini"
 
+# Публичные файлы, которые пишет сам сайт: превью и загруженные из админки
+# смайлы. Лежат в shared, а в public/ релиза на них ведут ссылки — то же, что
+# storage:link в Laravel. Штатные смайлы копируются один раз, при создании
+# каталога: иначе удалённый владельцем смайл возвращался бы каждым выкатом.
+for d in public/sys/tmp public/sys/images/smiles; do
+    if [ ! -d "$SHARED/$d" ]; then
+        mkdir -p "$SHARED/$(dirname "$d")"
+        cp -a "$REL/$d" "$SHARED/$d"
+    fi
+    rm -rf "${REL:?}/$d"
+    ln -sfn "$SHARED/$d" "$REL/$d"
+done
+
+# Спрайты иконок до переезда статики в public/ лежали в shared/sys/themes
+for f in icons.css icons.png; do
+    if [ -e "$SHARED/sys/themes/.common/$f" ] && [ ! -e "$SHARED/public/sys/themes/.common/$f" ]; then
+        mkdir -p "$SHARED/public/sys/themes/.common"
+        cp -a "$SHARED/sys/themes/.common/$f" "$SHARED/public/sys/themes/.common/$f"
+    fi
+done
+
 # Файлы, которые создаёт сам сайт: словарь непереведённых строк и спрайты иконок
-for f in sys/languages/for_translate.lng sys/themes/.common/icons.css sys/themes/.common/icons.png; do
+for f in sys/languages/for_translate.lng public/sys/themes/.common/icons.css public/sys/themes/.common/icons.png; do
     [ -e "$SHARED/$f" ] || continue
     mkdir -p "$(dirname "$REL/$f")"
     rm -f "$REL/$f"
     ln -sfn "$SHARED/$f" "$REL/$f"
 done
 
-# Подтверждения прав на домен: в репозитории их нет, а потерять нельзя.
-# Кладём и в каталог движка, и в public/ — смотря куда направлен корень сайта.
+# Подтверждения прав на домен: в репозитории их нет, а потерять нельзя
 shopt -s nullglob
 for f in "$SHARED"/yandex_*.html "$SHARED"/google*.html; do
-    ln -sfn "$f" "$REL/$(basename "$f")"
     ln -sfn "$f" "$REL/public/$(basename "$f")"
 done
 shopt -u nullglob
@@ -152,22 +171,20 @@ mv -T "$APP/current.new" "$APP/current"
 say "current -> $(readlink -f "$APP/current")"
 
 # ---------------------------------------------------------------------------
-# Сброс OPcache. Путь current/index.php между релизами не меняется, поэтому
+# Сброс OPcache. Путь current/public/index.php между релизами не меняется, поэтому
 # воркеры php-fpm продолжают исполнять код прошлого релиза из кеша. Под www-root
 # перезапустить php-fpm нельзя, а до сокета пула не достать по правам — остаётся
 # одноразовый запрос через веб.
 # ---------------------------------------------------------------------------
 SITE="$(basename "$APP")"
 TOKEN="$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
-# Корень сайта — current или current/public, поэтому файл кладём в оба каталога
-RESET=("$APP/current/__opcache-$TOKEN.php" "$APP/current/public/__opcache-$TOKEN.php")
-trap 'rm -f "${RESET[@]}"' EXIT
+RESET="$APP/current/public/__opcache-$TOKEN.php"
+trap 'rm -f "$RESET"' EXIT
 
-printf '%s' '<?php if (function_exists("opcache_reset")) { opcache_reset(); } clearstatcache(true); echo "ok";' \
-    | tee "${RESET[@]}" > /dev/null
+printf '%s' '<?php if (function_exists("opcache_reset")) { opcache_reset(); } clearstatcache(true); echo "ok";' > "$RESET"
 
 RESET_OUT="$(curl -sS --max-time 20 "https://$SITE/__opcache-$TOKEN.php" 2>&1 || true)"
-rm -f "${RESET[@]}"
+rm -f "$RESET"
 trap - EXIT
 
 if [ "$RESET_OUT" != "ok" ]; then
@@ -175,7 +192,7 @@ if [ "$RESET_OUT" != "ok" ]; then
     # уходит мимо только что собранного релиза — это не сбой, а ожидаемое
     # состояние до переключения docroot в панели.
     if [ "${OPCACHE_OPTIONAL:-0}" = "1" ]; then
-        echo "OPcache не сброшен (ответ: $RESET_OUT) — ожидаемо, пока docroot не переключён на current" >&2
+        echo "OPcache не сброшен (ответ: $RESET_OUT) — ожидаемо, пока docroot не переключён на current/public" >&2
     else
         echo "не удалось сбросить OPcache (ответ: $RESET_OUT)" >&2
         echo "сайт будет отдавать прошлый релиз, пока кеш не сброшен" >&2
@@ -186,9 +203,9 @@ else
 fi
 
 # Кэш движка от прошлого релиза остаётся в shared/sys/tmp и может содержать
-# структуры, которых в новом коде уже нет. Файлы вида public.* не трогаем:
-# на них ссылаются отданные наружу адреса.
-find "$SHARED/sys/tmp" -maxdepth 1 -type f ! -name 'public.*' -delete 2>/dev/null || true
+# структуры, которых в новом коде уже нет. Превью лежат отдельно, в
+# shared/public/sys/tmp, и не страдают: на них ссылаются отданные наружу адреса.
+find "$SHARED/sys/tmp" -maxdepth 1 -type f -delete 2>/dev/null || true
 say "кэш движка очищен"
 
 # Оставляем последние релизы; текущий и предыдущий не трогаем в любом случае
