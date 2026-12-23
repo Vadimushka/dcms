@@ -1,0 +1,25 @@
+DirectoryIndex index.php
+Options -Indexes
+
+<IfModule mod_php.c>
+    # ограничения на выгрузку файлов
+    php_value upload_max_filesize 100M
+    php_value post_max_size 100M
+
+    php_flag display_errors off
+    php_value arg_separator.output &amp;
+    # передача сессии в URL устарела в PHP 8.5 и утекает через Referer
+    php_flag session.use_trans_sid off
+    php_flag session.cookie_lifetime off
+    php_value default_charset UTF-8
+</IfModule>
+
+# Существующие файлы отдаются как есть, остальное и любой .php — роутеру.
+# RewriteBase не задан намеренно: файл работает и когда корень сайта — public/,
+# и когда запрос пришёл сюда из .htaccess каталогом выше.
+<IfModule mod_rewrite.c>
+    RewriteEngine on
+    RewriteCond %{REQUEST_FILENAME} !-f [OR]
+    RewriteCond %{REQUEST_FILENAME} \.ph(p\d*|tml|ar)$ [NC]
+    RewriteRule !^index\.php$ index.php [L]
+</IfModule>
