@@ -101,6 +101,8 @@ if(isset($_GET['add'])){
             $smile = @imagecreatefromgif($_FILES['file']['tmp_name']) ;
             if(!$smile){
                 $doc->err(__('Не верный формат')) ;
+            }elseif(!preg_match('#^[^.]+\.gif$#', $_FILES['file']['name'])){
+                $doc->err(__('Неверное расширение файла')) ;
             }elseif(file_exists(PUBLIC_DIR . '/sys/images/smiles/' . $_FILES['file']['name'])){
                 $doc->err(__('Такой смайл уже существует')) ;
             }elseif(move_uploaded_file($_FILES['file']['tmp_name'], PUBLIC_DIR . '/sys/images/smiles/' . $_FILES['file']['name'])){
@@ -124,6 +126,8 @@ if(isset($_GET['add'])){
             $doc->err(__('Путь к файлу не распознан')) ;
         }elseif(!$fname = basename($purl['path'])){
             $doc->err(__('Не удалось получить имя файла из пути')) ;
+        }elseif(!preg_match('#^[^.]+\.gif$#', text::for_filename($fname))){
+            $doc->err(__('Неверное расширение файла')) ;
         }elseif(file_exists(PUBLIC_DIR . '/sys/images/smiles/' . text::for_filename($fname))){
             $doc->err(__('Такой смайл уже существует')) ;
         }elseif(copy($url, PUBLIC_DIR . '/sys/images/smiles/' . text::for_filename($fname))){
