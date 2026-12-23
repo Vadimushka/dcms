@@ -45,6 +45,7 @@ set_version() {
 
 [ -d "$REL" ] || { echo "нет каталога релиза: $REL" >&2; exit 1; }
 [ -f "$REL/index.php" ] || { echo "в релизе нет index.php — выкат приехал неполным" >&2; exit 1; }
+[ -f "$REL/public/index.php" ] || { echo "в релизе нет public/index.php — выкат приехал неполным" >&2; exit 1; }
 # Настроек может не быть: это первый выкат на чистый сервер. Тогда сайт сам
 # покажет мастер установки, а тот запишет settings.ini в sys/ini, то есть
 # сразу в shared — отдельная подготовка каталога не нужна.
@@ -79,10 +80,12 @@ for f in sys/languages/for_translate.lng sys/themes/.common/icons.css sys/themes
     ln -sfn "$SHARED/$f" "$REL/$f"
 done
 
-# Подтверждения прав на домен: в репозитории их нет, а потерять нельзя
+# Подтверждения прав на домен: в репозитории их нет, а потерять нельзя.
+# Кладём и в каталог движка, и в public/ — смотря куда направлен корень сайта.
 shopt -s nullglob
 for f in "$SHARED"/yandex_*.html "$SHARED"/google*.html; do
     ln -sfn "$f" "$REL/$(basename "$f")"
+    ln -sfn "$f" "$REL/public/$(basename "$f")"
 done
 shopt -u nullglob
 
@@ -156,13 +159,15 @@ say "current -> $(readlink -f "$APP/current")"
 # ---------------------------------------------------------------------------
 SITE="$(basename "$APP")"
 TOKEN="$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
-RESET="$APP/current/__opcache-$TOKEN.php"
-trap 'rm -f "$RESET"' EXIT
+# Корень сайта — current или current/public, поэтому файл кладём в оба каталога
+RESET=("$APP/current/__opcache-$TOKEN.php" "$APP/current/public/__opcache-$TOKEN.php")
+trap 'rm -f "${RESET[@]}"' EXIT
 
-printf '%s' '<?php if (function_exists("opcache_reset")) { opcache_reset(); } clearstatcache(true); echo "ok";' > "$RESET"
+printf '%s' '<?php if (function_exists("opcache_reset")) { opcache_reset(); } clearstatcache(true); echo "ok";' \
+    | tee "${RESET[@]}" > /dev/null
 
 RESET_OUT="$(curl -sS --max-time 20 "https://$SITE/__opcache-$TOKEN.php" 2>&1 || true)"
-rm -f "$RESET"
+rm -f "${RESET[@]}"
 trap - EXIT
 
 if [ "$RESET_OUT" != "ok" ]; then

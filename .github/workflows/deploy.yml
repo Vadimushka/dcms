@@ -107,7 +107,7 @@ jobs:
                   # Целостность релиза: точка входа, страницы, документы движка
                   # и описания таблиц. Пропажу любого из них посетитель видит
                   # раньше, чем мы, — страница просто пустеет.
-                  for required in index.php pages/login.php sys/docs/rules.txt \
+                  for required in index.php public/index.php pages/login.php sys/docs/rules.txt \
                       sys/preinstall/table.users.structure.json; do
                       ssh "$REMOTE" "test -e '$TARGET/$required'" \
                           || { echo "::error::в залитом релизе нет $required"; exit 1; }
