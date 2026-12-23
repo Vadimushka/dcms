@@ -13,7 +13,7 @@
 
 ### Системные требования ###
 
-* Веб-сервер с поддержкой «красивых» URL: nginx (правила — deploy/nginx-production.conf)
+* Веб-сервер с поддержкой «красивых» URL: nginx (правила — deploy/nginx-public.conf)
   или Apache с mod_rewrite.
 * PHP >= 8.1
 * GD2
