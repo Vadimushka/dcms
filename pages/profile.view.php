@@ -250,7 +250,7 @@ if ($ank->language || $ank->languages) { // $ank->language(s)
     $post = $listing->post(); // Новый блок
     $post->icon('language'); // Пиктограмка пункта: иероглиф
     $post->title = ($ank->languages) ? __('Языки') : __('Язык'); 
-    $post->content = $ank->languages ? $ank->languages : $ank->language; }
+    $post->content = text::toValue($ank->languages ? $ank->languages : $ank->language); }
 //endregion
 
 //region аська

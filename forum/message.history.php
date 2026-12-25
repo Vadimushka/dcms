@@ -52,7 +52,7 @@ if ($arr = $q->fetchAll()) {
         $ank = new user($message['id_user']);
         $post->title = $ank->nick();
         $post->icon($ank->icon());
-        $post->content = $messages['message'];
+        $post->content = text::toOutput($messages['message']);
         $post->time = misc::when($messages['time']);
 
         if ($message['id_user'] != $messages['id_user']) {
