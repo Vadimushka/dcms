@@ -53,6 +53,14 @@ $(function () {
     });
 });
 
+/**
+ * Начало вычисляемого выражения в шаблонах вместо стандартных двух скобок.
+ * Для Angular вся страница — шаблон, и выражение из текста пользователя
+ * выполнилось бы у каждого, кто этот текст откроет. Случайную строку,
+ * созданную в браузере читателя, в текст заранее не подставить.
+ */
+var EXPRESSION_START = '{' + Math.random().toString(36).substr(2) + '{%';
+
 angular.module('Dcms', ['monospaced.elastic', 'ngAnimate', 'dcmsApi'])
     .directive('limitSize', function () {
         "use strict";
@@ -162,12 +170,12 @@ angular.module('Dcms', ['monospaced.elastic', 'ngAnimate', 'dcmsApi'])
 
                 $wrapper.find('.textarea_bbcode')
                     .append(
-                    '<span ng-repeat="code in bbcode.codes" ng-click="bbcode.insert(code)" ng-bind="code.Text" title="{{code.Title}}"></span>' +
-                    '<span class="smiles" ng-click="bbcode.showSmiles = !bbcode.showSmiles">{{bbcode.translates.smiles}}' +
+                    '<span ng-repeat="code in bbcode.codes" ng-click="bbcode.insert(code)" ng-bind="code.Text" title="' + EXPRESSION_START + 'code.Title}}"></span>' +
+                    '<span class="smiles" ng-click="bbcode.showSmiles = !bbcode.showSmiles">' + EXPRESSION_START + 'bbcode.translates.smiles}}' +
                     '<div ng-show="bbcode.showSmiles" class="smiles_drop_menu">' +
-                    '<div class="smiles_drop_menu_container">{{bbcode.smilesContent}}' +
+                    '<div class="smiles_drop_menu_container">' + EXPRESSION_START + 'bbcode.smilesContent}}' +
                     '<div ng-repeat="smile in bbcode.smiles" ng-click="bbcode.pasteSmile(smile.code)">' +
-                    '<img ng-src="{{smile.image}}" alt="{{smile.title}}" />' +
+                    '<img ng-src="' + EXPRESSION_START + 'smile.image}}" alt="' + EXPRESSION_START + 'smile.title}}" />' +
                     '</div>' +
                     '</div>' +
                     '</div>' +
@@ -209,7 +217,8 @@ angular.module('Dcms', ['monospaced.elastic', 'ngAnimate', 'dcmsApi'])
             }
         };
     })
-    .config(function ($httpProvider) {    // [url]http://habrahabr.ru/post/181009/[/url]
+    .config(function ($httpProvider, $interpolateProvider) {    // [url]http://habrahabr.ru/post/181009/[/url]
+        $interpolateProvider.startSymbol(EXPRESSION_START);
         $httpProvider.defaults.headers.post['Content-Type'] = 'application/x-www-form-urlencoded;charset=utf-8';
         $httpProvider.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
         $httpProvider.defaults.transformRequest = function (data) {
@@ -411,7 +420,6 @@ angular.module('Dcms', ['monospaced.elastic', 'ngAnimate', 'dcmsApi'])
                 requesting: false,
                 user: {}, // данные пользователя
                 translates: translates, // из document.tpl
-                URL: encodeURI(window.location.pathname + window.location.search),// адрес текущей страницы
                 str: {
                     mail: translates.mail, // Почта +[count]
                     friends: translates.friends // Друзья +[count]
