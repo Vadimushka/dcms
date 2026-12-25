@@ -13,12 +13,18 @@ function forum_getMessagesCounters($themes_ids = array(), $time_from = 0, $group
 {
     $counters = array();
     $sql_prep = db::me()->prepare('
-SELECT COUNT(*) AS `count`, `id_theme` FROM forum_messages WHERE group_show < :g AND id_theme IN (' .
+SELECT COUNT(*) AS `count`, `id_theme` FROM forum_messages WHERE group_show <= :g AND id_theme IN (' .
         join(',', array_map('intval', $themes_ids)) . ') AND `time` > :t GROUP BY id_theme');
     $sql_prep->execute(array(':t' => $time_from, ':g' => $group));
 
     while ($res = $sql_prep->fetch()) {
         $counters[$res['id_theme']] = $res['count'];
+    }
+
+    foreach ($themes_ids as $id) {
+        if (!array_key_exists($id, $counters)) {
+            $counters[$id] = 0;
+        }
     }
 
     return $counters;
