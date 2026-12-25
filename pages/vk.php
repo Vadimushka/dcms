@@ -10,7 +10,7 @@ if (!$dcms->vk_auth_enable) {
 
 if (!empty($_GET['error'])) {
     if (!empty($_GET['error_description'])) {
-        $doc->err(text::toOutput($_GET['error_description']));
+        $doc->err($_GET['error_description']);
     } else {
         $doc->err(__('Не удалось авторизоваться'));
     }

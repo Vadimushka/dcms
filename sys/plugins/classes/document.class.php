@@ -62,7 +62,21 @@ class document extends design
     }
 
     /**
-     * @param $text
+     * Сообщения для вставки в HTML. В JSON (document_json) они уходят как есть: там их выводит скрипт, и как текст
+     * @param document_message[] $messages
+     * @return document_message[]
+     */
+    protected function _escapeMessages($messages)
+    {
+        $return = array();
+        foreach ($messages AS $message) {
+            $return[] = new document_message(text::toValue($message->text), $message->isError);
+        }
+        return $return;
+    }
+
+    /**
+     * @param string $text Текст без разметки, экранируется при выводе
      * @return document_message
      */
     function err($text)
@@ -71,7 +85,7 @@ class document extends design
     }
 
     /**
-     * @param $text
+     * @param string $text Текст без разметки, экранируется при выводе
      * @return document_message
      */
     function msg($text)
@@ -165,8 +179,8 @@ class document extends design
         $this->assign('returns', $this->returns); // ссылки для возврата
         $this->assign('tabs', $this->tabs); // вкладки
 
-        $this->assign('err', $this->err); // сообщения об ошибке
-        $this->assign('msg', $this->msg); // сообщения
+        $this->assign('err', $this->_escapeMessages($this->err)); // сообщения об ошибке
+        $this->assign('msg', $this->_escapeMessages($this->msg)); // сообщения
         $this->assign('title', $this->title, 1); // заголовок страницы
 
         $this->_echo_content = ob_get_clean(); // то, что попало в буфер обмена при помощи echo (display())
