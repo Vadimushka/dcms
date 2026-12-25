@@ -13,7 +13,6 @@ if (!empty($_GET['id']) && !empty($_GET['code'])) {
     $doc->ret(__('Восстановление пароля'), '?' . passgen());
 
     $id = (int) $_GET['id'];
-    $code = preg_replace('#[^a-z0-9]#i', '', $_GET['code']);
 
     $ank = new user($id);
 
@@ -22,7 +21,7 @@ if (!empty($_GET['id']) && !empty($_GET['code'])) {
         exit;
     }
 
-    if (!$ank->recovery_password || $ank->recovery_password !== $code) {
+    if (!password_recovery::check($ank, $_GET['code'])) {
         $doc->err(__('Ключ для восстановления пароля не действителен'));
         exit;
     }
@@ -66,13 +65,13 @@ if (isset($_POST['post'])) {
             $doc->err(__('Учетная запись, зарегистрированная на данный Email не обнаружена'));
         } else {
             $ank = new user($row['id']);
-            $ank->recovery_password = $recovery_password = md5(passgen(100));
+            $code = password_recovery::create($ank);
 
             $t = new design();
             $t->assign('title', __('Восстановление пароля'));
             $t->assign('login', $ank->login);
             $t->assign('site', $dcms->sitename);
-            $t->assign('url', 'http://' . $_SERVER['HTTP_HOST'] . '/pass.php?id=' . $ank->id . '&amp;code=' . $recovery_password);
+            $t->assign('url', (is_https() ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'] . '/pass.php?id=' . $ank->id . '&amp;code=' . $code);
 
             if (mail::send($mail, __('Восстановление пароля'), $t->fetch('file:' . H . '/sys/templates/mail.pass.tpl'))) {
                 $step = 3;
