@@ -1218,7 +1218,11 @@ class bbcode
         } elseif (!empty($elem['attrib']['font'])) {
             $name = $elem['attrib']['font'];
         } else {
-            $name = __('Arial');
+            $name = '';
+        }
+        // в атрибут style попадает только название: иначе к нему можно дописать любые стили
+        if (!preg_match('#^[\pL\d ,_-]+$#u', $name)) {
+            $name = 'Arial';
         }
         return '<span style="font-family:' . text::toValue($name) . ';">' . $this->get_html($elem['val']) . '</span>';
     }
@@ -1341,8 +1345,8 @@ class bbcode
         global $dcms;
         $aturl = str_replace(array("\n", "\r", "\t"), '', $aturl);
 
-        if (preg_match('#^ *(javascript|data)#i', $aturl)) {
-            return '!!! Javascript запрещен !!!';
+        if (!url::isSafe($aturl)) {
+            return text::toValue($text);
         }
 
         if (preg_match('#://#', $aturl)) {
@@ -1419,7 +1423,11 @@ class bbcode
         $file = new files_file(FILES . '/.bbcode', $file . '.jpg');
 
         if ($screen = $file->getScreen($design->img_max_width())) {
-            return '<img class="DCMS_bb_image" src="' . $screen . '" alt="' . text::toValue($elem['val'][0]['str']) . '" data-origin="' . text::toValue(@$elem['attrib']['origin']) . '" />';
+            $origin = (string)@$elem['attrib']['origin'];
+            if (!url::isSafe($origin)) {
+                $origin = '';
+            }
+            return '<img class="DCMS_bb_image" src="' . $screen . '" alt="' . text::toValue($elem['val'][0]['str']) . '" data-origin="' . text::toValue($origin) . '" />';
         }
     }
 

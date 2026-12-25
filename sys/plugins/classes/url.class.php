@@ -2,6 +2,12 @@
 
 class url
 {
+    /**
+     * Схемы, допустимые в ссылке. Адреса вида javascript: и data: выполнили бы
+     * чужой код от имени того, кто нажал на ссылку
+     */
+    const SAFE_SCHEMES = array('http', 'https', 'ftp', 'mailto', 'tel', 'skype');
+
     protected
         $_params = array(),
         $_scheme,
@@ -130,6 +136,22 @@ class url
         }
 
         return $url;
+    }
+
+    /**
+     * Можно ли поставить адрес в ссылку. Адреса без схемы (относительные) подходят
+     * @param string $url адрес без HTML-экранирования
+     * @return boolean
+     */
+    static function isSafe($url)
+    {
+        // браузер отбрасывает табуляцию и переводы строк в любом месте адреса,
+        // а в начале — ещё и пробелы с управляющими символами
+        $url = ltrim(str_replace(array("\t", "\n", "\r"), '', (string)$url), "\x00..\x20");
+        if (!preg_match('#^([a-z][a-z0-9+.\-]*):#i', $url, $m)) {
+            return true;
+        }
+        return in_array(strtolower($m[1]), self::SAFE_SCHEMES, true);
     }
 
     /**
