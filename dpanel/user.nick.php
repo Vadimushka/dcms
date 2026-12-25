@@ -13,7 +13,7 @@ if (!$ank->group) {
     exit;
 }
 
-if (!$ank->vk_id) {
+if ($ank->vk_id) {
     $doc->toReturn();
     $doc->err(__('Нельзя переименовать пользователя vk.com'));
     exit;

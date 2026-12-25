@@ -140,7 +140,7 @@ if ($can_write) {
 
 // форма добавления комментария
     if ($user->group) {
-        $form = new form(new url(null, array('id' => $ank->id, 'album' => $album->name, 'photo' => $photo)));
+        $form = new form(new url(null, array('id' => $ank->id, 'album' => $album->name, 'photo' => $photo->name)));
         $form->textarea('message', __('Комментарий'));
         if ($photo->id_user && $photo->id_user != $user->id) $form->captcha();
         $form->button(__('Отправить'), 'send');
