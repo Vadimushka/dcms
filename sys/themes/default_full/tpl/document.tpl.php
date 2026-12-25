@@ -38,7 +38,7 @@
     <script charset="utf-8" src="/sys/themes/.common/angular-animate.min.js" type="text/javascript"></script>
     <script charset="utf-8" src="/sys/themes/.common/dcmsApi.js" type="text/javascript"></script>
     <script charset="utf-8" src="/sys/themes/.common/elastic.js" type="text/javascript"></script>
-    <script charset="utf-8" src="<?= $path ?>/js.js?6" type="text/javascript"></script>
+    <script charset="utf-8" src="<?= $path ?>/js.js?7" type="text/javascript"></script>
     <meta name="generator" content="DCMS <?= dcms::getInstance()->version ?>"/>
     <?php if ($description) { ?>
         <meta name="description" content="<?= $description ?>"/>
@@ -115,9 +115,9 @@
                     <a ng-show="+user.mail_new_count" class='ng-hide'
                        href='/my.mail.php?only_unreaded' ng-bind="str.mail"><?= __("Почта") ?></a>
                     <a ng-hide="+user.group" class="ng-hide"
-                       href="/login.php?return={{URL}}" ng-bind="translates.auth"><?= __("Авторизация") ?></a>
+                       href="/login.php?return=<?= URL ?>" ng-bind="translates.auth"><?= __("Авторизация") ?></a>
                     <a ng-hide="+user.group" class="ng-hide"
-                       href="/reg.php?return={{URL}}" ng-bind="translates.reg"><?= __("Регистрация") ?></a>
+                       href="/reg.php?return=<?= URL ?>" ng-bind="translates.reg"><?= __("Регистрация") ?></a>
 
                     <?= $this->section($actions, '<a class="action" href="{url}">{name}</a>'); ?>
                 </div>
@@ -144,7 +144,7 @@
                         <?= $copyright ?>
                     </span>
                     <span id="language">
-                        <?= __("Язык") ?>:<a href='/language.php?return={{URL}}'
+                        <?= __("Язык") ?>:<a href='/language.php?return=<?= URL ?>'
                                              style='background-image: url(<?= $lang->icon ?>); background-repeat: no-repeat; background-position: 5px 2px; padding-left: 23px;'><?= $lang->name ?></a>
                     </span>
                     <span id="generation">
