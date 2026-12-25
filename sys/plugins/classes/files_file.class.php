@@ -397,7 +397,10 @@ class files_file
                 @set_time_limit(30);
             }
             if ($imgs = $scr_obj->getScreen()) {
-                $imgs = (array)$imgs;
+                // картинка GD на PHP 8 — объект, приведение к массиву его теряет
+                if (!is_array($imgs)) {
+                    $imgs = array($imgs);
+                }
 
                 foreach ($imgs as $img) {
                     $this->screenAdd($img);
