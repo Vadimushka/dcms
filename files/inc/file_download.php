@@ -14,5 +14,6 @@ $doc->clean();
 $f = new download($abs_path, $abs_path);
 $downloaded = $f->output();
 
-$file->downloads += round($file->size / $downloaded, 7);
+// файл могут скачивать по частям: каждая добавляет к счётчику свою долю
+if ($file->size) $file->downloads += round($downloaded / $file->size, 7);
 exit;
