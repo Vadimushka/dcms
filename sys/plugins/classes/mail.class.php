@@ -94,14 +94,6 @@ abstract class mail
         $headers .= "Content-Type: text/html; charset=\"utf-8\"$EOL";
         $mail = mail($to, '=?utf-8?B?' . base64_encode($title) . '?=', $content, $headers);
 
-        echo "<pre>";
-        print_r($to);
-        print_r('=?utf-8?B?' . base64_encode($title) . '?=');
-        print_r($mail);
-        print_r($content);
-        print_r($headers);
-        echo "</pre>";
-        exit;
         return $mail;
     }
 
