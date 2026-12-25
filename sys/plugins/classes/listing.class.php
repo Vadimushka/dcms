@@ -44,7 +44,7 @@ class listing extends ui_contaner {
         $this->_data['sortable'] = $this->sortable;
 
         if ($text_if_empty && !$this->count()) {
-            $post = $this->add(new listing_post($text_if_empty));
+            $post = $this->add(new listing_post(text::toValue($text_if_empty)));
             $post->icon('empty');
         }
 
