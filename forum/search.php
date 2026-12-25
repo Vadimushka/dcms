@@ -9,8 +9,6 @@ $searched = & $_SESSION['search']['result'];
 $searched_mark = & $_SESSION['search']['mark'];
 // запрос
 $search_query = & $_SESSION['search']['query'];
-// запрос (массив для mysql)
-$search_query_sql = & $_SESSION['search']['query_sql'];
 $doc->title = __('Поиск');
 
 if ($dcms->forum_search_reg && !$user->group) {
@@ -22,7 +20,6 @@ if ($dcms->forum_search_reg && !$user->group) {
 if (!isset($_GET['cache']) || empty($searched)) {
     $searched = array();
     $search_query = null;
-    $search_query_sql = array();
     $searched_mark = array();
 }
 if (!empty($_POST['query'])) {
@@ -38,22 +35,42 @@ if (!empty($_POST['query'])) {
         $search_array = preg_split('#\s+#u', text::input_text($_POST['query']));
         // текст запроса без лишних пробелов
         $search_query = implode(' ', $search_array);
-        for ($i = 0; $i < count($search_array); $i++) {
-            $st = $stemmer->stem_word($search_array[$i]);
+        // слова для поиска делим так же, как полнотекстовый индекс: остальные знаки для него — операторы
+        $words = array_unique(preg_split('#[^\pL\pN_]+#u', $search_query, -1, PREG_SPLIT_NO_EMPTY));
+        foreach (array_slice($words, 0, 10) as $i => $word) {
+            $st = $stemmer->stem_word($word);
             // пропускаем слова, состоящие менее чем из 3-х символов
             if (text::strlen($st) < 3)
                 continue;
             // составляем регулярки для подсведки найденных слов
             $searched_mark[$i] = '#([^\[].*)(' . preg_quote($st, '#') . '[a-zа-я0-9]*)([^\]].*)#ui';
-            $search_query_sql[$i] = '+' . $st . '*';
+            $search_query_sql[$i] = $st . '*';
         }
-        $q = $db->prepare("SELECT `forum_themes`.`id`,`forum_themes`.`name`, `forum_messages`.`message`, `forum_messages`.`id` AS `id_message` FROM `forum_themes`
-LEFT JOIN `forum_messages` ON `forum_themes`.`id` = `forum_messages`.`id_theme`
-WHERE `forum_themes`.`group_show` <= ? AND  (`forum_messages`.`group_show` IS NULL OR `forum_messages`.`group_show` <= ?)
-AND MATCH (`forum_themes`.`name`,`forum_messages`.`message`) AGAINST (" . $db->quote(implode(' ', $search_query_sql)) . " IN BOOLEAN MODE)
-GROUP BY `forum_themes`.`id`");
-        $q->execute(Array($user->group, $user->group));
-        $searched = $q->fetchAll();
+        if ($search_query_sql) {
+            // каждое слово должно быть в названии темы или в сообщении. Индекс у каждой таблицы свой,
+            // одним MATCH по обеим сразу искать нельзя
+            $where = '';
+            $params = array($user->group, $user->group, $user->group, $user->group);
+            foreach ($search_query_sql as $word) {
+                $where .= "\nAND (MATCH (`th`.`name`) AGAINST (? IN BOOLEAN MODE) OR MATCH (`msg`.`message`) AGAINST (? IN BOOLEAN MODE))";
+                $params[] = $word;
+                $params[] = $word;
+            }
+            // от каждой темы — первое подходящее сообщение. Права те же, что при открытии темы
+            $q = $db->prepare("SELECT `th`.`id`, `th`.`name`, `msg`.`message`, `msg`.`id` AS `id_message`
+FROM (SELECT `th`.`id`, MIN(`msg`.`id`) AS `id_message`
+FROM `forum_themes` AS `th`
+JOIN `forum_categories` AS `cat` ON `cat`.`id` = `th`.`id_category`
+JOIN `forum_topics` AS `tp` ON `tp`.`id` = `th`.`id_topic`
+JOIN `forum_messages` AS `msg` ON `msg`.`id_theme` = `th`.`id`
+WHERE `th`.`group_show` <= ? AND `tp`.`group_show` <= ? AND `cat`.`group_show` <= ? AND `msg`.`group_show` <= ?$where
+GROUP BY `th`.`id`) AS `found`
+JOIN `forum_themes` AS `th` ON `th`.`id` = `found`.`id`
+JOIN `forum_messages` AS `msg` ON `msg`.`id` = `found`.`id_message`
+ORDER BY `th`.`time_last` DESC");
+            $q->execute($params);
+            $searched = $q->fetchAll();
+        }
     }
 }
 
