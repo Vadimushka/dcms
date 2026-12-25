@@ -8,7 +8,7 @@ if (defined('DCMS')) {
 
 function execute_cron_file($path)
 {
-    global $db, $dcms, $log_of_visits, $cron_pseudo;
+    global $db, $dcms, $cron_pseudo;
     require $path;
 }
 

@@ -19,16 +19,27 @@ class log_of_visits
         }
     }
 
-    // подведение итогов посещений по дням
-    function tally()
+    /**
+     * Подведение итогов посещений по дням. Вызывается по cron, где посетителя нет,
+     * поэтому объект не нужен: его создание записывает посещение
+     */
+    static function tally()
     {
-        //   $res = $this->db->query("LOCK TABLES `log_of_visits_today` WRITE READ, `log_of_visits_for_days` WRITE READ");
-        // запрашиваем дни, которые есть в базе исключая текущий
-        $q = $this->db->prepare("SELECT DISTINCT `time`  FROM `log_of_visits_today` WHERE `time` <> ?");
+        $db = DB::me();
+        // итоги и удаление подсчитанного — одно целое: после сбоя на середине день посчитается заново
+        $db->beginTransaction();
+        // запрашиваем дни, которые есть в базе исключая текущий.
+        // FOR UPDATE: одновременный второй запуск дождётся конца первого и ничего не найдёт
+        $q = $db->prepare("SELECT DISTINCT `time`  FROM `log_of_visits_today` WHERE `time` <> ? FOR UPDATE");
         $q->execute(Array(DAY_TIME));
-        $res_hits = $this->db->prepare("SELECT COUNT(*) FROM `log_of_visits_today` WHERE `time` = ? AND `browser_type` = ?");
-        $res_hosts = $this->db->prepare("SELECT COUNT(DISTINCT `iplong` , `id_browser`) FROM `log_of_visits_today` WHERE `time` = ? AND `browser_type` = ?");
-        $res_insert = $this->db->prepare("INSERT INTO `log_of_visits_for_days` (`time_day`, `hits_full`,`hosts_full`,`hits_light`,`hosts_light`,`hits_mobile`,`hosts_mobile`,`hits_robot`,`hosts_robot`) VALUES (?,?,?,?,?,?,?,?,?)");
+        $res_hits = $db->prepare("SELECT COUNT(*) FROM `log_of_visits_today` WHERE `time` = ? AND `browser_type` = ?");
+        $res_hosts = $db->prepare("SELECT COUNT(DISTINCT `iplong` , `id_browser`) FROM `log_of_visits_today` WHERE `time` = ? AND `browser_type` = ?");
+        // день уже подсчитан, если посещение записалось после полуночи вчерашним числом: добавляем к итогам
+        $res_insert = $db->prepare("INSERT INTO `log_of_visits_for_days` (`time_day`, `hits_full`,`hosts_full`,`hits_light`,`hosts_light`,`hits_mobile`,`hosts_mobile`,`hits_robot`,`hosts_robot`) VALUES (?,?,?,?,?,?,?,?,?)
+ON DUPLICATE KEY UPDATE `hits_full` = `hits_full` + VALUES(`hits_full`), `hosts_full` = `hosts_full` + VALUES(`hosts_full`),
+`hits_light` = `hits_light` + VALUES(`hits_light`), `hosts_light` = `hosts_light` + VALUES(`hosts_light`),
+`hits_mobile` = `hits_mobile` + VALUES(`hits_mobile`), `hosts_mobile` = `hosts_mobile` + VALUES(`hosts_mobile`),
+`hits_robot` = `hits_robot` + VALUES(`hits_robot`), `hosts_robot` = `hosts_robot` + VALUES(`hosts_robot`)");
         while ($day = $q->fetch()) {
             $res_hits->execute(Array($day['time'], 'light'));
             $hits['light'] = $res_hits->fetchColumn();
@@ -49,11 +60,10 @@ class log_of_visits
 
             $res_insert->execute(Array($day['time'], $hits['full'], $hosts['full'], $hits['light'], $hosts['light'], $hits['mobile'], $hosts['mobile'], $hits['robot'], $hosts['robot']));
         }
-        $res = $this->db->prepare("DELETE FROM `log_of_visits_today` WHERE `time` <> ?");
+        $res = $db->prepare("DELETE FROM `log_of_visits_today` WHERE `time` <> ?");
         $res->execute(Array(DAY_TIME));
+        $db->commit();
         // оптимизация таблиц после удаления данных
-        $this->db->query("OPTIMIZE TABLE `log_of_visits_today`");
-        // разблокируем таблицы
-        $this->db->query("UNLOCK TABLES");
+        $db->query("OPTIMIZE TABLE `log_of_visits_today`");
     }
 }
